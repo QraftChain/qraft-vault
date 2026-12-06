@@ -1,0 +1,16 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked --release
+  verifiable-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD":/w -w /w solanafoundation/solana-verifiable-build:4.3.0 cargo build-sbf -- --locked
+      - run: |
+          h=$(sha256sum < <(python3 -c "import sys;sys.stdout.buffer.write(open('target/deploy/qraft_vault.so','rb').read().rstrip(b'\0'))") | cut -d' ' -f1)
+          echo "$h"; test "$h" = ac3cbfb6051be1cc48ebb4d20514c26bdfd3a5813a17383f2bed3e65830a62a0

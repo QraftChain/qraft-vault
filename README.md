@@ -3,16 +3,62 @@
 Source of the QRAFT post-quantum vault program deployed on Solana mainnet.
 
 - Program ID: `HsvApobDn7iQQ9SAHZWLrXSfo1pDLx5sa4W9EZAtHtMR`
-- Authorization: SLH-DSA-SHA2-128f (NIST FIPS 205), verified onchain
-- Build: `solanafoundation/solana-verifiable-build:4.3.0`, `cargo build-sbf -- --locked`
-- Expected program hash: `d2122f7ba9089347b266ee4dff8ccb1cb70a3a1923e98cda119875e4fbe70e93` (115880 bytes)
+- Authorization: SLH-DSA-SHA2-128f (NIST FIPS 205), verified onchain in 55 bounded steps
+- Deployed once, on 2026-10-09 (slot 454933448). It has not been upgraded since.
+- Program hash: `ac3cbfb6051be1cc48ebb4d20514c26bdfd3a5813a17383f2bed3e65830a62a0` (115865 bytes, trailing zero padding removed, as computed by `solana-verify get-program-hash`)
+- Independent build verification: [verify.osec.io](https://verify.osec.io/status/HsvApobDn7iQQ9SAHZWLrXSfo1pDLx5sa4W9EZAtHtMR), commit `2543103e056f03cec8322beaafdeb5df2637e0d3`
 
-## Verify it yourself
+Earlier versions of this README listed `d2122f7b…` as the expected hash. That value was wrong; the deployed program and the verified build have always been `ac3cbfb6…`.
+
+## Upgrade authority
+
+The program is upgradeable. Its upgrade authority is currently a single wallet, `HiZaqm2ALdAUbejYwn1oBboAVW1MrM6qwp85F5tLq6Yy`. Until that changes, the vault is only as strong as that key: an upgrade could replace the verification logic. Moving the authority to a multisig with a timelock is in progress. Check the current authority yourself:
 
 ```
+solana program show HsvApobDn7iQQ9SAHZWLrXSfo1pDLx5sa4W9EZAtHtMR -um
+```
+
+## Reproduce the build
+
+Toolchain: Docker image `solanafoundation/solana-verifiable-build:4.3.0` (Solana / Agave 2.3 platform tools), dependencies pinned by `Cargo.lock`.
+
+```
+git clone https://qraftchain.com/source/qraft-vault.git && cd qraft-vault
+solana-verify build --library-name qraft_vault -b solanafoundation/solana-verifiable-build:4.3.0
+solana-verify get-executable-hash target/deploy/qraft_vault.so
 solana-verify get-program-hash -um HsvApobDn7iQQ9SAHZWLrXSfo1pDLx5sa4W9EZAtHtMR
-solana-verify verify-from-repo -um --program-id HsvApobDn7iQQ9SAHZWLrXSfo1pDLx5sa4W9EZAtHtMR \
-  https://qraftchain.com/source/qraft-vault.git --library-name qraft_vault
 ```
+
+Both hashes must be `ac3cbfb6…`. Without `solana-verify`:
+
+```
+docker run --rm -v "$PWD":/w -w /w solanafoundation/solana-verifiable-build:4.3.0 cargo build-sbf -- --locked
+```
+
+Or run the full check against the network:
+
+```
+solana-verify verify-from-repo -um --program-id HsvApobDn7iQQ9SAHZWLrXSfo1pDLx5sa4W9EZAtHtMR \
+  https://qraftchain.com/source/qraft-vault.git --library-name qraft_vault \
+  -b solanafoundation/solana-verifiable-build:4.3.0
+```
+
+## Tests
+
+```
+cargo test --locked --release
+```
+
+- `tests/verification.rs`: SLH-DSA verifier against independent vectors (noble and RustCrypto), bit flips across every signature region, wrong key, wrong message, truncation, intent domain, expiry and replay checks, CPI policy.
+- `tests/adversarial.rs`: random malformed intents never panic, unknown instructions fail closed, token authority opcodes stay blocked.
+- `tests/execute.rs`: full instruction flow on the host (stage, upload, seal, 55 verification steps, execute) with real SLH-DSA signatures. Covers a signed transfer, nonce replay, expired intents, wrong key and unfinished verification, binding to vault, program and network, key rotation, the CPI allowlist inside `execute`, the funds account check and stage closing.
+
+Tests are host-only and do not change the deployed binary: the build uses the same `Cargo.lock` and produces the same hash.
+
+## History
+
+The first commit is a snapshot of the exact source deployed on 2026-10-09 and verified by OtterSec. Development before that snapshot happened in a private repository and is not reproduced here. Every change since is a regular commit in this repository.
+
+## Status
 
 Not independently audited. Use at your own risk.
