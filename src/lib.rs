@@ -1,6 +1,6 @@
 #![allow(unexpected_cfgs)]
 //! QRAFT experimental staged post-quantum authorization vault.
-//! No Ed25519 administrator or verifier bypass exists in this program.
+//! No Ed25519 bypass in the instruction logic, but the program is upgradeable by one key (see README).
 pub mod intent;
 pub mod slh;
 use intent::{Action, Intent, MAX_INTENT};
