@@ -1,6 +1,6 @@
 #![allow(unexpected_cfgs)]
 //! QRAFT experimental staged post-quantum authorization vault.
-//! No Ed25519 bypass in the instruction logic, but the program is upgradeable by one key (see README).
+//! No Ed25519 bypass in the instruction logic. Upgrades go through the QRAFT PQ multisig: 2 of 3 SLH-DSA signatures and a 48-hour timelock (see README).
 pub mod intent;
 pub mod slh;
 use intent::{Action, Intent, MAX_INTENT};
