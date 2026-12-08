@@ -6,13 +6,13 @@ Source of the QRAFT post-quantum vault program deployed on Solana mainnet.
 - Authorization: SLH-DSA-SHA2-128f (NIST FIPS 205), verified onchain in 55 bounded steps
 - Deployed once, on 2026-10-09 (slot 454933448). It has not been upgraded since.
 - Program hash: `ac3cbfb6051be1cc48ebb4d20514c26bdfd3a5813a17383f2bed3e65830a62a0` (115865 bytes, trailing zero padding removed, as computed by `solana-verify get-program-hash`)
-- Independent build verification: [verify.osec.io](https://verify.osec.io/status/HsvApobDn7iQQ9SAHZWLrXSfo1pDLx5sa4W9EZAtHtMR), commit `2543103e056f03cec8322beaafdeb5df2637e0d3`
+- Independent build verification: [verify.osec.io](https://verify.osec.io/status/HsvApobDn7iQQ9SAHZWLrXSfo1pDLx5sa4W9EZAtHtMR), commit `7eca0c21c5e306594811faefe6aca431b89481da`
 
 Earlier versions of this README listed `d2122f7b…` as the expected hash. That value was wrong; the deployed program and the verified build have always been `ac3cbfb6…`.
 
 ## Upgrade authority
 
-The program is upgradeable. Its upgrade authority is currently a single wallet, `HiZaqm2ALdAUbejYwn1oBboAVW1MrM6qwp85F5tLq6Yy`. Until that changes, the vault is only as strong as that key: an upgrade could replace the verification logic. Moving the authority to a multisig with a timelock is in progress. Check the current authority yourself:
+The program is upgradeable. Since 2026-12-08 its upgrade authority is `9TWcJmryn7CxHTMnPwJoinLmooXE5E3UxrZU5hTAA2AW`, the authority PDA of the QRAFT PQ multisig (governance account `45PWtQLbbLKhAKhL5emdqxpsuGar9DhB4QWAKvXt3nhD` on program `SGJLUQV912tLsttFp4haSvqSEuJjk8qEVXVw1rZpj2x`). Any upgrade needs 2 of 3 SLH-DSA signatures, each verified on-chain, then a public 48-hour timelock before it can run. No Ed25519 key can upgrade the vault. The three keys are currently held by the project founder and stored separately. Check the current authority yourself:
 
 ```
 solana program show HsvApobDn7iQQ9SAHZWLrXSfo1pDLx5sa4W9EZAtHtMR -um
