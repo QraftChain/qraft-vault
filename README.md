@@ -12,7 +12,7 @@ Earlier versions of this README listed `d2122f7b…` as the expected hash. That 
 
 ## Upgrade authority
 
-The program is upgradeable. Since 2026-12-08 its upgrade authority is `9TWcJmryn7CxHTMnPwJoinLmooXE5E3UxrZU5hTAA2AW`, the authority PDA of the QRAFT PQ multisig (governance account `45PWtQLbbLKhAKhL5emdqxpsuGar9DhB4QWAKvXt3nhD` on program `SGJLUQV912tLsttFp4haSvqSEuJjk8qEVXVw1rZpj2x`). Any upgrade needs 2 of 3 SLH-DSA signatures, each verified on-chain, then a public 48-hour timelock before it can run. No Ed25519 key can upgrade the vault. The three keys are currently held by the project founder and stored separately. Check the current authority yourself:
+The program is upgradeable. Since 2026-12-08 its upgrade authority is `9TWcJmryn7CxHTMnPwJoinLmooXE5E3UxrZU5hTAA2AW`, the authority PDA of the QRAFT PQ multisig (governance account `45PWtQLbbLKhAKhL5emdqxpsuGar9DhB4QWAKvXt3nhD` on program `SGJLUQV912tLsttFp4haSvqSEuJjk8qEVXVw1rZpj2x`). Any upgrade needs 2 of 3 SLH-DSA signatures, each verified on-chain, then a public 48-hour timelock before it can run. No Ed25519 key can upgrade the vault. The three keys are currently held by the project founder. Check the current authority yourself:
 
 ```
 solana program show HsvApobDn7iQQ9SAHZWLrXSfo1pDLx5sa4W9EZAtHtMR -um
