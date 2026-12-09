@@ -62,3 +62,9 @@ The first commit is a snapshot of the exact source deployed on 2026-10-09 and ve
 ## Status
 
 Not independently audited. Use at your own risk.
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
+
+Copyright 2026 QRAFT.
